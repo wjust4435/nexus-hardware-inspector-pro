@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // NEXUS Hardware Inspector Pro — https://www.gnu.org/licenses/gpl-3.0.en.html
 
+//go:build windows
+
 package main
 
 import (

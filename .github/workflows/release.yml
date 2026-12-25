@@ -5,6 +5,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   build-and-release:
     runs-on: windows-latest
@@ -31,7 +34,7 @@ jobs:
           PFX_BASE64: ${{ secrets.CODE_SIGNING_PFX_BASE64 }}
           PFX_PASSWORD: ${{ secrets.CODE_SIGNING_PASSWORD }}
         run: |
-          if ($env:PFX_BASE64 -and $env:PFX_PASSWORD) {
+          if ([string]::IsNullOrEmpty($env:PFX_BASE64) -eq $false -and [string]::IsNullOrEmpty($env:PFX_PASSWORD) -eq $false) {
             Write-Host "Decoding PFX certificate from GitHub Secret..."
             $pfxBytes = [System.Convert]::FromBase64String($env:PFX_BASE64)
             $pfxPath = Join-Path $env:TEMP "ReleaseCodeSigning.pfx"

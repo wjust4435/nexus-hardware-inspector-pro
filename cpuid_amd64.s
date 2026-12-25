@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // NEXUS Hardware Inspector Pro — https://www.gnu.org/licenses/gpl-3.0.en.html
 
+//go:build amd64
+
 #include "textflag.h"
 
 // func cpuidRaw(eaxArg, ecxArg uint32) (eax, ebx, ecx, edx uint32)
