@@ -3,11 +3,11 @@ stages:
   - release
 
 variables:
-  GO_VERSION: "1.22"
+  GO_VERSION: "1.23"
 
 build_windows:
   stage: build
-  image: golang:1.22
+  image: golang:1.23
   script:
     - export CGO_ENABLED=0
     - export GOOS=windows
