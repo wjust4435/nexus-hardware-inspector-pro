@@ -1,0 +1,46 @@
+stages:
+  - build
+  - release
+
+variables:
+  GO_VERSION: "1.22"
+
+build_windows:
+  stage: build
+  image: golang:1.22
+  script:
+    - export CGO_ENABLED=0
+    - export GOOS=windows
+    - export GOARCH=amd64
+    - go build -ldflags="-s -w -H=windowsgui" -o NEXUS_Hardware_Inspector_Pro.exe .
+    - export GOARCH=arm64
+    - go build -ldflags="-s -w -H=windowsgui" -o NEXUS_Hardware_Inspector_Pro_ARM64.exe .
+  artifacts:
+    paths:
+      - NEXUS_Hardware_Inspector_Pro.exe
+      - NEXUS_Hardware_Inspector_Pro_ARM64.exe
+    expire_in: 30 days
+  only:
+    - tags
+
+release_gitlab:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs:
+    - job: build_windows
+      artifacts: true
+  script:
+    - echo "Creating GitLab Release for tag $CI_COMMIT_TAG"
+  release:
+    name: "NEXUS Hardware Inspector Pro $CI_COMMIT_TAG"
+    description: './RELEASE_NOTES.md'
+    tag_name: '$CI_COMMIT_TAG'
+    ref: '$CI_COMMIT_TAG'
+    assets:
+      links:
+        - name: 'NEXUS_Hardware_Inspector_Pro (x64)'
+          url: '${CI_PROJECT_URL}/-/jobs/${GE_JOB_ID}/artifacts/raw/NEXUS_Hardware_Inspector_Pro.exe'
+        - name: 'NEXUS_Hardware_Inspector_Pro (ARM64)'
+          url: '${CI_PROJECT_URL}/-/jobs/${GE_JOB_ID}/artifacts/raw/NEXUS_Hardware_Inspector_Pro_ARM64.exe'
+  only:
+    - tags

@@ -1,0 +1,22 @@
+# Compiled binaries & release archives
+*.exe
+*.zip
+*.log
+*.tmp
+
+# Security, Certificates & Signing Keys (NEVER commit these!)
+*.pfx
+*.cer
+*.crt
+*.pem
+*.key
+*.p12
+
+# Local Runtime & Forensic backups
+fix_backup.json
+
+# Local IDE & OS artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

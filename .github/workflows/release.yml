@@ -1,0 +1,71 @@
+name: Release NEXUS Hardware Inspector Pro
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          check-latest: true
+
+      - name: Build Executables
+        shell: powershell
+        run: |
+          .\build.ps1
+
+      - name: Sign Executables (If PFX Secret Provided)
+        shell: powershell
+        env:
+          PFX_BASE64: ${{ secrets.CODE_SIGNING_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.CODE_SIGNING_PASSWORD }}
+        run: |
+          if ($env:PFX_BASE64 -and $env:PFX_PASSWORD) {
+            Write-Host "Decoding PFX certificate from GitHub Secret..."
+            $pfxBytes = [System.Convert]::FromBase64String($env:PFX_BASE64)
+            $pfxPath = Join-Path $env:TEMP "ReleaseCodeSigning.pfx"
+            [System.IO.File]::WriteAllBytes($pfxPath, $pfxBytes)
+            
+            $securePassword = ConvertTo-SecureString $env:PFX_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation "Cert:\CurrentUser\My" -Password $securePassword
+            
+            Write-Host "Signing compiled executables..."
+            Set-AuthenticodeSignature -FilePath "NEXUS_Hardware_Inspector_Pro.exe" -Certificate $cert -HashAlgorithm SHA256
+            Set-AuthenticodeSignature -FilePath "NEXUS_Hardware_Inspector_Pro_ARM64.exe" -Certificate $cert -HashAlgorithm SHA256
+            Write-Host "Signing complete!"
+          } else {
+            Write-Host "No PFX secret configured in GitHub Secrets. Proceeding with unsigned build."
+          }
+
+      - name: Create Release Notes Body
+        id: release_notes
+        shell: powershell
+        run: |
+          if (Test-Path "RELEASE_NOTES.md") {
+            Get-Content "RELEASE_NOTES.md" -Raw | Out-File -Encoding utf8 "release_body.txt"
+          } else {
+            "Official release of NEXUS Hardware Inspector Pro." | Out-File -Encoding utf8 "release_body.txt"
+          }
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release_body.txt
+          files: |
+            NEXUS_Hardware_Inspector_Pro.exe
+            NEXUS_Hardware_Inspector_Pro_ARM64.exe
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
