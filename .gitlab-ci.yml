@@ -30,19 +30,15 @@ release_gitlab:
     - job: build_windows
       artifacts: true
   script:
-    - echo "Creating or updating GitLab Release for tag $CI_COMMIT_TAG"
+    - echo "Cleaning up any existing release for tag $CI_COMMIT_TAG..."
+    - apk add --no-cache curl || true
+    - curl --request DELETE --header "JOB-TOKEN: ${CI_JOB_TOKEN}" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/releases/${CI_COMMIT_TAG}" || true
     - |
       release-cli create \
         --name "NEXUS Hardware Inspector Pro $CI_COMMIT_TAG" \
         --description "./RELEASE_NOTES.md" \
         --tag-name "$CI_COMMIT_TAG" \
         --ref "$CI_COMMIT_TAG" \
-        --assets-link "{\"name\":\"NEXUS_Hardware_Inspector_Pro.exe (x64)\",\"url\":\"${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/NEXUS_Hardware_Inspector_Pro.exe?job=build_windows\",\"link_type\":\"package\"}" \
-        --assets-link "{\"name\":\"NEXUS_Hardware_Inspector_Pro_ARM64.exe (ARM64)\",\"url\":\"${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/NEXUS_Hardware_Inspector_Pro_ARM64.exe?job=build_windows\",\"link_type\":\"package\"}" || \
-      release-cli update \
-        --name "NEXUS Hardware Inspector Pro $CI_COMMIT_TAG" \
-        --description "./RELEASE_NOTES.md" \
-        --tag-name "$CI_COMMIT_TAG" \
         --assets-link "{\"name\":\"NEXUS_Hardware_Inspector_Pro.exe (x64)\",\"url\":\"${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/NEXUS_Hardware_Inspector_Pro.exe?job=build_windows\",\"link_type\":\"package\"}" \
         --assets-link "{\"name\":\"NEXUS_Hardware_Inspector_Pro_ARM64.exe (ARM64)\",\"url\":\"${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/NEXUS_Hardware_Inspector_Pro_ARM64.exe?job=build_windows\",\"link_type\":\"package\"}"
   only:
