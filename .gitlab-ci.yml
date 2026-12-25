@@ -36,5 +36,13 @@ release_gitlab:
     description: './RELEASE_NOTES.md'
     tag_name: '$CI_COMMIT_TAG'
     ref: '$CI_COMMIT_TAG'
+    assets:
+      links:
+        - name: 'NEXUS_Hardware_Inspector_Pro.exe (x64)'
+          url: '${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/NEXUS_Hardware_Inspector_Pro.exe?job=build_windows'
+          link_type: 'package'
+        - name: 'NEXUS_Hardware_Inspector_Pro_ARM64.exe (ARM64)'
+          url: '${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/NEXUS_Hardware_Inspector_Pro_ARM64.exe?job=build_windows'
+          link_type: 'package'
   only:
     - tags
