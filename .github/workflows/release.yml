@@ -56,7 +56,9 @@ jobs:
         shell: powershell
         run: |
           if (Test-Path "RELEASE_NOTES.md") {
-            Get-Content "RELEASE_NOTES.md" -Raw | Out-File -Encoding utf8 "release_body.txt"
+            $utf8 = New-Object System.Text.UTF8Encoding($false)
+            $content = [System.IO.File]::ReadAllText("RELEASE_NOTES.md", [System.Text.Encoding]::UTF8)
+            [System.IO.File]::WriteAllText("release_body.txt", $content, $utf8)
           } else {
             "Official release of NEXUS Hardware Inspector Pro." | Out-File -Encoding utf8 "release_body.txt"
           }

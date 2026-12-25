@@ -1,8 +1,9 @@
-# NEXUS Hardware Inspector Pro v2.7.5 Release Notes
+# NEXUS Hardware Inspector Pro v2.7.5
 
-Official release for **NEXUS Hardware Inspector Pro v2.7.5**, licensed under GNU General Public License v3.0.
+Official release for **NEXUS Hardware Inspector Pro v2.7.5**, licensed under the GNU General Public License v3.0.
 
-### ✨ Highlights & Features
+## Highlights & Features
+
 - **4-Layer Resilient Hardware Scan:** Direct x86-64 `CPUID` silicon brand check, raw SMBIOS (`GetSystemFirmwareTable('RSMB')` Types 0/1/2/17), UTF-8 PowerShell CIM, WMI fallback, and zero-PowerShell `reg.exe` recovery.
 - **Thermal Soak Stress Test & Benchmarks:** All-core native Go CPU burn + WebGL2 GPU burn, live Thermal Soak Graph, `PROCHOT` throttle detection, and cool-down paste check.
 - **Physical Hardware Suite:** 10 live checks including Touchpad, Keyboard Lock, 9-pattern Display Bleed suite, 60Hz-12kHz speaker rattle sweep, Webcam, Microphone, Digitizer grid, and Physical Chassis sign-off.
@@ -12,6 +13,7 @@ Official release for **NEXUS Hardware Inspector Pro v2.7.5**, licensed under GNU
 
 ---
 
-### 📦 Release Binaries
-- `NEXUS_Hardware_Inspector_Pro.exe` – Windows 64-bit (Intel / AMD x64)
-- `NEXUS_Hardware_Inspector_Pro_ARM64.exe` – Windows ARM64 (Qualcomm Snapdragon X)
+## Release Binaries
+
+- `NEXUS_Hardware_Inspector_Pro.exe` - Windows 64-bit (Intel / AMD x64)
+- `NEXUS_Hardware_Inspector_Pro_ARM64.exe` - Windows ARM64 (Qualcomm Snapdragon X)
